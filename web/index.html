@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Countershape Islands</title>
-<meta name="description" content="A call-and-response drawing game. You draw a line, it grows, and the next player fills it.">
+<meta name="description" content="A drawing game for two or more. You draw a line, it grows into a shape, and the next player adds to it.">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -24,19 +24,25 @@
   <section class="intro">
     <figure class="sheet"><div id="hero"></div><figcaption id="hero-caption"></figcaption></figure>
     <form id="start" novalidate>
-      <h1>Grow a drawing between two hands.</h1>
-      <p>Draw a line and it swells into a territory. Give it a pattern, a color and a fill, or draw a fill texture of your own. The next player answers with a shape that joins yours or stands apart as an island. Twelve turns finish the drawing, or you can finish it sooner, and every shape carries the name of whoever made it.</p>
-      <label for="name">Your name, shown on every turn you draw</label>
-      <input id="name" maxlength="24" autocomplete="nickname" aria-describedby="name-error" required>
-      <p class="error" id="name-error" role="alert"></p>
-      <div class="pair">
-        <button class="primary" name="mode" value="auto">Play Auto</button>
-        <button name="mode" value="duo">Play a person</button>
+      <h1>Grow a drawing together.</h1>
+      <p>Draw a line and it swells into a territory. Give it a pattern, a color and a fill, or draw a fill texture of your own. The next one joins yours or stands apart as an island, and every shape carries the name of whoever made it.</p>
+      <div><p class="rule-name" id="with-label">Play with</p>
+        <div id="with" class="choice" role="group" aria-labelledby="with-label"><button type="button" value="auto">Auto</button><button type="button" value="here">On this screen</button><button type="button" value="duo">By link</button></div>
       </div>
-      <p class="fine">Names and drawings are public.</p>
+      <div class="person"><label for="name" id="name-label">Your name</label>
+        <input id="name" maxlength="24" autocomplete="nickname" aria-describedby="name-error" required></div>
+      <div id="people-step" hidden><div id="people"></div><button type="button" id="more-people" class="quiet">Add a player</button></div>
+      <p class="error" id="name-error" role="alert"></p>
+      <details id="house"><summary><b>House rules</b><span id="house-line"></span></summary><div id="rows"></div></details>
+      <button class="primary">Start drawing</button>
+      <p class="fine" id="where"></p>
     </form>
   </section>
-  <section id="gallery" aria-labelledby="gallery-title">
+  <section id="mine" class="gallery" aria-labelledby="mine-title" hidden>
+    <h2 id="mine-title">On this device</h2>
+    <ul id="mine-thumbs" class="thumbs"></ul>
+  </section>
+  <section id="gallery" class="gallery" aria-labelledby="gallery-title">
     <h2 id="gallery-title">Gallery</h2>
     <ul id="thumbs" class="thumbs"></ul>
   </section>
@@ -44,9 +50,11 @@
 
 <main id="game" hidden>
   <div class="call" aria-live="polite">
-    <div class="turn-row"><p id="turn-line"></p><button type="button" id="end" hidden>Finish drawing</button></div>
+    <div class="turn-row"><p id="turn-line"></p><button type="button" id="invite" hidden>Invite</button><button type="button" id="end" hidden>Finish drawing</button><button type="button" id="full" class="icon" aria-pressed="false" aria-label="Full screen"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="grow" d="M8 3H3v5M12 3h5v5M8 17H3v-5M12 17h5v-5"/><path class="shrink" d="M3 8h5V3M17 8h-5V3M3 12h5v5M17 12h-5v5"/></svg></button></div>
     <h1 id="call">Opening the drawing.</h1>
     <p id="call-state"></p>
+    <p id="asked" role="status"></p>
+    <div id="who" class="hands" role="group" aria-label="Who is drawing" hidden></div>
   </div>
   <div class="board" id="board">
     <div class="sheet" id="sheet"><svg id="canvas" viewBox="0 0 1000 1000" tabindex="0" role="application" aria-label="Drawing canvas" aria-describedby="keys">
@@ -54,15 +62,17 @@
       <g id="layers"></g><g id="overlay"></g>
     </svg></div>
     <p id="hint" class="hint"></p>
-    <p id="keys" class="sr">Press Enter to start a line on the edge of the drawing, and again to try another place. Every other place is open page, where the line becomes an island. Arrow keys grow the line. Backspace shortens it.</p>
+    <p id="keys" class="sr">Press Enter to start a line on the edge of the drawing, and again to try another place. Every other place is open page, where the line becomes an island. Arrow keys grow the line. Backspace shortens it, then removes it.</p>
   </div>
   <div class="panel">
     <form id="controls" hidden>
-      <fieldset><legend>1. Your line’s pattern</legend>
+      <div id="tabs" class="tabs"><button type="button" value="pattern">Pattern</button><button type="button" value="fill">Fill</button><button type="button" value="color">Color</button><button type="button" id="fold" class="icon" aria-controls="options" aria-expanded="true" aria-label="Hide options"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6"/></svg></button></div>
+      <div id="options">
+      <fieldset class="pattern"><legend>1. Your line’s pattern</legend>
         <div id="habits" class="tiles six"></div>
         <div id="reach"></div>
       </fieldset>
-      <fieldset><legend>2. Your line’s fill</legend>
+      <fieldset class="fill"><legend>2. Your line’s fill</legend>
         <div id="fills">
           <div id="hand" class="tiles"></div>
           <p id="hand-note" class="fine"></p>
@@ -70,13 +80,14 @@
         </div>
         <div id="grain"></div>
       </fieldset>
-      <fieldset><legend>3. Color</legend>
+      <fieldset class="color"><legend>3. Color</legend>
         <div id="rules" class="choice" role="group" aria-label="Color rule"></div>
         <p id="rule-hint" class="fine"></p>
         <div id="box-step"><p id="box-label">Markers for the whole drawing</p><div id="boxes" class="boxes" role="group" aria-labelledby="box-label"></div>
         <p id="ground-label">Background</p><div id="grounds" class="grounds" role="group" aria-labelledby="ground-label"></div></div>
       </fieldset>
-      <button class="primary" id="submit">Play this turn</button>
+      </div>
+      <div class="foot"><div id="lines" hidden><span id="line-count" role="status"></span><button type="button" id="undo">Undo line</button></div><button class="primary" id="submit">Play this turn</button></div>
     </form>
     <div id="wait" hidden></div>
     <form id="motion" hidden>

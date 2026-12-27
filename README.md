@@ -2,7 +2,7 @@
 
 An experiment, forked from [Countershape](https://github.com/knectardev/countershape). Two things differ: a line no longer has to be connected to the drawing, and the first player picks a background color from the markers.
 
-A call-and-response drawing game in which the picture grows. You draw a line, give it a pattern, a fill and a color, and it swells into a territory. The next player answers with a territory that joins yours or stands apart as an island. Play against Auto or another person. Twelve turns finish a drawing, or a player can finish it sooner.
+A drawing game for two or more in which the picture grows. You draw a line, give it a pattern, a fill and a color, and it swells into a territory. The next player answers with a territory that joins yours or stands apart as an island. Play with Auto, with up to four people on one screen, or with another person by link. Twelve turns finish a drawing, unless you agree on other house rules.
 
 ## Rules
 
@@ -16,7 +16,22 @@ A turn is one whole territory. Every choice in it changes the line you just drew
 - **The call:** an instruction taken from the last turn, such as "Keep it short. Make a bud." You may ignore it. The record shows who answered.
 - **A crowded page:** no line is turned away. A line that runs mostly over the drawing, or has too little room to grow from it, starts a new layer on top. When no blank patch is left that is large enough to aim at, every line does, and it can start anywhere. Later lines grow from that layer, whose edge is marked, until it fills the page too. So there is always a move left.
 
-Twelve turns make twelve territories. "Finish drawing" ends it sooner. Either player who has drawn can use it, also while waiting for the other. That is a signed record of its own, and nothing can be added after it.
+Unless the house rules say otherwise, twelve turns make twelve territories. "Finish drawing" ends it sooner. Either player who has drawn can use it, also while waiting for the other. That is a signed record of its own, and nothing can be added after it.
+
+## House rules
+
+The first turn fixes the rules of a drawing, and they are signed with it.
+
+- **How you play:** back-and-forth, or open play, in which anyone draws whenever they like. Auto always plays back-and-forth.
+- **Prompts:** on or off. Off means there are no calls.
+- **Pen strokes a turn:** one, up to three, or no limit. Every stroke grows its own shape, all in one pattern, fill and color. No limit stops at 12 strokes a turn, and any drawing at 48 shapes.
+- **Ending:** after 6, 12 or 20 turns, or when everyone who has drawn agrees. Drawing on takes a request to finish back.
+
+A drawing on one screen stays in that browser. The server refuses it, so it is never published.
+
+## Full screen
+
+The button at the top right gives the drawing the whole screen. The options move to a drawer below it with a tab each for pattern, fill and color, or to the side on a wide screen. Tap the arrow or swipe the tabs down to fold the drawer.
 
 The four functions of the first edition live on in the fillings: ribs, weave and cells repeat, a whorl rotates, contours loop, and the color rule colors.
 
