@@ -134,8 +134,7 @@ input[type=range] { width: 100%; height: 1.75rem; accent-color: var(--pen); }
 
 /* The game: the whole screen is the page. Everything else floats on it, and fades while a line is drawn. */
 .playing { overflow: hidden; scrollbar-gutter: auto; overscroll-behavior: none; background: var(--page); }
-#game { --glass: #0b0b0eb3; --edge: env(safe-area-inset-left, 0px); position: fixed; inset: 0; overflow: hidden; background: var(--page); touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-#game.dark { --glass: #0b0b0ed9; }
+#game { --glass: #0b0b0ed9; --edge: env(safe-area-inset-left, 0px); position: fixed; inset: 0; overflow: hidden; background: var(--page); touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .board { position: absolute; inset: 0; container-type: size; display: grid; place-items: center; transform-origin: 50% 0; transition: transform .28s cubic-bezier(.3, .7, .3, 1); }
 #game .sheet { width: min(100cqw, 100cqh / var(--ratio, 1)); background: none; box-shadow: 0 0 0 1px #17203a30; } #game.dark .sheet { box-shadow: 0 0 0 1px #ffffff40; }
 #canvas:focus-visible { outline-offset: -3px; }
