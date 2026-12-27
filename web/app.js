@@ -523,11 +523,13 @@ function buildControls(keep = false) {
 }
 
 // The page behind the shapes can be any color in the box. Another box keeps the same place in the row.
-const background = () => { const list = grounds(game.box); return list[game.ground] ?? list[0]; };
+// The outline color comes first: a new drawing starts on black.
+const papers = (box) => { const list = grounds(box); return [list.at(-1), ...list.slice(0, -1)]; };
+const background = () => { const list = papers(game.box); return list[game.ground] ?? list[0]; };
 function buildGrounds() {
-  const list = grounds(game.box), now = background();
+  const list = papers(game.box), now = background();
   $('grounds').replaceChildren(...list.map((color, i) => {
-    const name = !i ? 'Plain paper' : i === list.length - 1 ? 'Outline color' : `Marker ${i}`;
+    const name = ['Outline color', 'Plain paper'][i] ?? `Marker ${i - 1}`;
     const button = pressable('', color === now, () => { game.ground = i; pressOnly($('grounds'), button); redraw(); }, { title: name, ariaLabel: name });
     button.style.background = color;
     return button;

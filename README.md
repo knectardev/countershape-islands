@@ -11,7 +11,7 @@ A turn is one whole territory. Every choice in it changes the line you just drew
 - **Draw a line and pick its pattern:** draw freehand, then pick how the line expands: swell, tendril, crag, fan, lattice or stair. It can start anywhere. A stair climbs over whatever is under it; the others grow around it.
 - **Join or stay apart:** a line that touches the drawing anywhere on its way joins it. One that never does is an island, with a narrow open channel around it. A line from one island to another joins the two. The page says which it is before you play.
 - **Pick its fill:** pick what expands inside it: contours, ribs, weave, cells, shatter, whorl or maze. Or draw a fill texture by hand (below).
-- **Color it by a rule:** neighbors never match, flip at every line, drift from the rim to the heart, or stay sparse. The first player picks the box of markers, and a background from the same colors, the outline color or plain paper. It applies to the whole drawing. Shapes keep the plain paper color inside.
+- **Color it by a rule:** neighbors never match, flip at every line, drift from the rim to the heart, or stay sparse. The first player picks the box of markers, and a background from the same colors, the outline color or plain paper. A new drawing starts on the outline color, which is black in every box but Meadow, where it is navy. The background applies to the whole drawing. Shapes keep the plain paper color inside.
 - **Repeating:** you can use any pattern and fill, including the ones from the turn just before yours. Auto never repeats those, to keep its answers varied.
 - **The call:** an instruction taken from the last turn, such as "Keep it short. Make a bud." You may ignore it. The record shows who answered.
 - **A crowded page:** no line is turned away. A line that runs mostly over the drawing, or has too little room to grow from it, starts a new layer on top. When no blank patch is left that is large enough to aim at, every line does, and it can start anywhere. Later lines grow from that layer, whose edge is marked, until it fills the page too. So there is always a move left.
@@ -34,7 +34,7 @@ A drawing on one screen stays in that browser. The server refuses it, so it is n
 
 While you play, the whole screen is the page. The turn, undo and clear float on it as small round buttons, and Play appears once there is a line. The prompt and the hints fade after a few seconds, and everything fades while you draw. Tap the turn to see the prompt again.
 
-The round button at the bottom opens the options: a drawer with a tab each for pattern, fill, color and more, or a card at the side on a wide screen. Tap the arrow or swipe the tabs down to close it. You can keep drawing while it is open. "More" holds finishing, replay, motion, saving and who drew what.
+The round button at the bottom opens the options: a drawer with a tab each for pattern, fill, color and more, or a card at the side on a wide screen. Tap the arrow or swipe the tabs down to close it. You can keep drawing while it is open. The controls are black on any page. "More" holds finishing, replay, motion, saving and who drew what.
 
 The four functions of the first edition live on in the fillings: ribs, weave and cells repeat, a whorl rotates, contours loop, and the color rule colors.
 
