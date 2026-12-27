@@ -1,6 +1,6 @@
 # Countershape Islands
 
-An experiment, forked from [Countershape](https://github.com/knectardev/countershape). Two things differ: a line no longer has to be connected to the drawing, and the first player picks a background color from the markers.
+**This experiment has moved into the main game.** Play at [countershape.vercel.app](https://countershape.vercel.app); the code is at [knectardev/countershape](https://github.com/knectardev/countershape). Every drawing made here is there too, and the old address leads to it. This repository is no longer updated.
 
 A drawing game for two or more in which the picture grows. You draw a line, give it a pattern, a fill and a color, and it swells into a territory. The next player answers with a territory that joins yours or stands apart as an island. Play with Auto, with up to four people on one screen, or with another person by link. Twelve turns finish a drawing, unless you agree on other house rules.
 

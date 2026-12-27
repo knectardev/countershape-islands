@@ -3,6 +3,7 @@
   "framework": null,
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "redirects": [{ "source": "/(.*)", "destination": "https://countershape.vercel.app/$1", "permanent": false }],
   "functions": { "api/*.js": { "maxDuration": 60 } },
   "headers": [
     {
