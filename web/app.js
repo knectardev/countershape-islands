@@ -1099,6 +1099,7 @@ async function play(params) {
   document.documentElement.classList.add('playing');
   $('game').hidden = false;
   tint(background());
+  game.busy = true; // nothing is drawn until the drawing and its players are here
   bindScreen();
   stage = makeStage($('layers'), 'game');
   const sorry = (message) => {
@@ -1148,6 +1149,7 @@ async function play(params) {
   $('replay').addEventListener('click', replay);
   $('animate').addEventListener('click', animate);
   $('download').addEventListener('click', download);
+  game.busy = false;
   fit();
   refresh();
   if (here()) return;
