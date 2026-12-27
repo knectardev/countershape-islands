@@ -25,13 +25,16 @@ The first turn fixes the rules of a drawing, and they are signed with it.
 - **How you play:** back-and-forth, or open play, in which anyone draws whenever they like. Auto always plays back-and-forth.
 - **Prompts:** on or off. Off means there are no calls.
 - **Pen strokes a turn:** one, up to three, or no limit. Every stroke grows its own shape, all in one pattern, fill and color. No limit stops at 12 strokes a turn, and any drawing at 48 shapes.
+- **Page:** tall or square. A tall page takes the shape of the phone it is started on, up to 2.2 times as high as it is wide, and 9:16 on a wide screen. Other screens show all of it. Phones start with tall, wide screens with square.
 - **Ending:** after 6, 12 or 20 turns, or when everyone who has drawn agrees. Drawing on takes a request to finish back.
 
 A drawing on one screen stays in that browser. The server refuses it, so it is never published.
 
-## Full screen
+## The play screen
 
-The button at the top right gives the drawing the whole screen. The options move to a drawer below it with a tab each for pattern, fill and color, or to the side on a wide screen. Tap the arrow or swipe the tabs down to fold the drawer.
+While you play, the whole screen is the page. The turn, undo and clear float on it as small round buttons, and Play appears once there is a line. The prompt and the hints fade after a few seconds, and everything fades while you draw. Tap the turn to see the prompt again.
+
+The round button at the bottom opens the options: a drawer with a tab each for pattern, fill, color and more, or a card at the side on a wide screen. Tap the arrow or swipe the tabs down to close it. You can keep drawing while it is open. "More" holds finishing, replay, motion, saving and who drew what.
 
 The four functions of the first edition live on in the fillings: ribs, weave and cells repeat, a whorl rotates, contours loop, and the color rule colors.
 
@@ -60,7 +63,7 @@ Any drawing can be set in motion. Its turns flow around each other as very thick
 
 `npm run verify` replays every game and checks all of this. The build runs it first, so a tampered record never goes live. Names are self-chosen: an ID proves that the same browser drew the turns, not who the person is.
 
-Shapes are computed from the saved line and the previous hash, not stored. If you change the rules or anything in `lib` that grows, fills or colors, older games may look different or stop verifying. Raise `VERSION` in `lib/rules.js` and keep the old logic for old games, as `lib/v1` does for the first edition. In edition 2 a turn filled the previous player's territory; the few places that differ check the turn's `v`. Edition 4 added drawn textures. A line marked `over` starts a new layer; turns from before that rule have no mark and still squeeze into what was left, so older drawings keep their look. Edition 5 lets a line start anywhere and marks an island `apart`; its first turn also holds the `background`. An edition 4 drawing goes on under its own rules, connected and on plain paper. An edition 3 drawing can still be continued, without them; drawings from editions 1 and 2 stay viewable but take no new turns.
+Shapes are computed from the saved line and the previous hash, not stored. If you change the rules or anything in `lib` that grows, fills or colors, older games may look different or stop verifying. Raise `VERSION` in `lib/rules.js` and keep the old logic for old games, as `lib/v1` does for the first edition. In edition 2 a turn filled the previous player's territory; the few places that differ check the turn's `v`. Edition 4 added drawn textures. A line marked `over` starts a new layer; turns from before that rule have no mark and still squeeze into what was left, so older drawings keep their look. Edition 5 lets a line start anywhere and marks an island `apart`; its first turn also holds the `background`. Edition 7 signs the height of the `page` with the first turn; every page before it is square. An edition 4 drawing goes on under its own rules, connected and on plain paper. An edition 3 drawing can still be continued, without them; drawings from editions 1 and 2 stay viewable but take no new turns.
 
 ## How a turn is published
 

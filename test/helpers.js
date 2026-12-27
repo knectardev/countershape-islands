@@ -23,7 +23,7 @@ export async function move(who, game, mode, turns, change = {}) {
   const turn = {
     v: VERSION, game, mode, n, prev: turns.at(-1)?.hash ?? '', author: { name: who.name, key: who.key },
     ...(n === 1 ? { box: 'poster', background: BOXES[change.box]?.paper ?? BOXES.poster.paper, fill: FILL, line: LINE } : { box: null, line: null, fill: null, ...(n <= TURNS && !(change.line && change.fill) && autoMove(turns, groundFor(growAll(turns)))) }),
-    ...((change.v ?? VERSION) > 5 ? { house: n === 1 ? CLASSIC : null, more: null, seat: nextSeat(turns) } : {}), ...change,
+    ...((change.v ?? VERSION) > 5 ? { house: n === 1 ? CLASSIC : null, more: null, seat: nextSeat(turns) } : {}), ...((change.v ?? VERSION) > 6 ? { page: n === 1 ? SIZE : null } : {}), ...change,
   };
   return { ...turn, sig: await sign(who.keys, turn) };
 }

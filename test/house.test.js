@@ -19,7 +19,7 @@ const lay = (turns, strokes, look = { habit: 'swell', reach: 60 }) => {
 const bits = [[[120, 120], [200, 200]], [[800, 150], [860, 240]], [[150, 820], [260, 860]], [[800, 800], [700, 860]]];
 const here = async (who, turns, change) => [...turns, await playerTurn(await move(who, 'hhhhhhhhhh', 'here', turns, change), turns, AT)];
 const ends = async (who, turns) => {
-  const turn = { v: VERSION, game: turns[0].game, mode: turns[0].mode, n: turns.length + 1, prev: turns.at(-1).hash, author: { name: who.name, key: who.key }, box: null, fill: null, line: null, house: null, more: null, seat: turns.find((t) => t.author.key === who.key)?.seat ?? 0, end: 1 };
+  const turn = { v: VERSION, game: turns[0].game, mode: turns[0].mode, n: turns.length + 1, prev: turns.at(-1).hash, author: { name: who.name, key: who.key }, box: null, fill: null, line: null, house: null, more: null, page: null, seat: turns.find((t) => t.author.key === who.key)?.seat ?? 0, end: 1 };
   return { ...turn, sig: await sign(who.keys, turn) };
 };
 const ask = async (who, turns) => [...turns, await playerTurn(await ends(who, turns), turns, AT)];

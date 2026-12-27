@@ -1,6 +1,6 @@
 // Keeps an SVG group in step with a drawing and animates new growth along the line that made it.
 import { layer, stack } from './lib/drawing.js';
-import { dist, loops } from './lib/field.js';
+import { dist, heightOf, loops } from './lib/field.js';
 import { fillerOf, linesOf, turnAt } from './lib/rules.js';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -38,7 +38,7 @@ export function makeStage(parent, scope) {
     let far = 20;
     for (const loop of loops(t.D ?? t.phi, 0.5, 30)) for (let i = 0; i < loop.length; i += 6) far = Math.max(far, Math.min(...line.map((p) => dist(p, loop[i]))));
     const id = `${scope}m${t.n}`, time = Math.round((700 + Math.min(900, t.line.length * 14)) * pace);
-    parent.insertAdjacentHTML('beforeend', `<mask id="${id}" maskUnits="userSpaceOnUse" x="-60" y="-60" width="1120" height="1120"><path pathLength="1" d="M${line.map((p) => p.map(Math.round).join(' ')).join('L')}" style="--w:${Math.ceil(far * 2 + 16)}px;--t:${time}ms" class="spread"/></mask>`);
+    parent.insertAdjacentHTML('beforeend', `<mask id="${id}" maskUnits="userSpaceOnUse" x="-60" y="-60" width="1120" height="${heightOf(t.phi) + 120}"><path pathLength="1" d="M${line.map((p) => p.map(Math.round).join(' ')).join('L')}" style="--w:${Math.ceil(far * 2 + 16)}px;--t:${time}ms" class="spread"/></mask>`);
     const mask = parent.lastElementChild;
     node.setAttribute('mask', `url(#${id})`);
     let wake;
