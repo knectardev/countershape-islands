@@ -1,17 +1,19 @@
-# Countershape
+# Countershape Islands
 
-A call-and-response drawing game in which the picture grows. You draw a line, give it a pattern, a fill and a color, and it swells into a territory. The next player answers with a territory that grows out of yours. Play against Auto or another person. Twelve turns finish a drawing, or a player can finish it sooner.
+An experiment, forked from [Countershape](https://github.com/knectardev/countershape). Two things differ: a line no longer has to be connected to the drawing, and the first player picks a background color from the markers.
+
+A call-and-response drawing game in which the picture grows. You draw a line, give it a pattern, a fill and a color, and it swells into a territory. The next player answers with a territory that joins yours or stands apart as an island. Play against Auto or another person. Twelve turns finish a drawing, or a player can finish it sooner.
 
 ## Rules
 
 A turn is one whole territory. Every choice in it changes the line you just drew, never the other player's.
 
-- **Draw a line and pick its pattern:** draw freehand, then pick how the line expands: swell, tendril, crag, fan, lattice or stair. A new line starts on the drawing and must reach blank space. A stair climbs over whatever is under it; the others grow around it.
+- **Draw a line and pick its pattern:** draw freehand, then pick how the line expands: swell, tendril, crag, fan, lattice or stair. It can start anywhere. A stair climbs over whatever is under it; the others grow around it.
+- **Join or stay apart:** a line that touches the drawing anywhere on its way joins it. One that never does is an island, with a narrow open channel around it. A line from one island to another joins the two. The page says which it is before you play.
 - **Pick its fill:** pick what expands inside it: contours, ribs, weave, cells, shatter, whorl or maze. Or draw a fill texture by hand (below).
-- **Color it by a rule:** neighbors never match, flip at every line, drift from the rim to the heart, or stay sparse. The first player picks the box of markers.
+- **Color it by a rule:** neighbors never match, flip at every line, drift from the rim to the heart, or stay sparse. The first player picks the box of markers, and a background from the same colors, the outline color or plain paper. It applies to the whole drawing. Shapes keep the plain paper color inside.
 - **Repeating:** you can use any pattern and fill, including the ones from the turn just before yours. Auto never repeats those, to keep its answers varied.
 - **The call:** an instruction taken from the last turn, such as "Keep it short. Make a bud." You may ignore it. The record shows who answered.
-
 - **A crowded page:** no line is turned away. A line that runs mostly over the drawing, or has too little room to grow from it, starts a new layer on top. When no blank patch is left that is large enough to aim at, every line does, and it can start anywhere. Later lines grow from that layer, whose edge is marked, until it fills the page too. So there is always a move left.
 
 Twelve turns make twelve territories. "Finish drawing" ends it sooner. Either player who has drawn can use it, also while waiting for the other. That is a signed record of its own, and nothing can be added after it.
@@ -43,7 +45,7 @@ Any drawing can be set in motion. Its turns flow around each other as very thick
 
 `npm run verify` replays every game and checks all of this. The build runs it first, so a tampered record never goes live. Names are self-chosen: an ID proves that the same browser drew the turns, not who the person is.
 
-Shapes are computed from the saved line and the previous hash, not stored. If you change the rules or anything in `lib` that grows, fills or colors, older games may look different or stop verifying. Raise `VERSION` in `lib/rules.js` and keep the old logic for old games, as `lib/v1` does for the first edition. In edition 2 a turn filled the previous player's territory; the few places that differ check the turn's `v`. Edition 4 added drawn textures. A line marked `over` starts a new layer; turns from before that rule have no mark and still squeeze into what was left, so older drawings keep their look. An edition 3 drawing can still be continued, without them; drawings from editions 1 and 2 stay viewable but take no new turns.
+Shapes are computed from the saved line and the previous hash, not stored. If you change the rules or anything in `lib` that grows, fills or colors, older games may look different or stop verifying. Raise `VERSION` in `lib/rules.js` and keep the old logic for old games, as `lib/v1` does for the first edition. In edition 2 a turn filled the previous player's territory; the few places that differ check the turn's `v`. Edition 4 added drawn textures. A line marked `over` starts a new layer; turns from before that rule have no mark and still squeeze into what was left, so older drawings keep their look. Edition 5 lets a line start anywhere and marks an island `apart`; its first turn also holds the `background`. An edition 4 drawing goes on under its own rules, connected and on plain paper. An edition 3 drawing can still be continued, without them; drawings from editions 1 and 2 stay viewable but take no new turns.
 
 ## How a turn is published
 

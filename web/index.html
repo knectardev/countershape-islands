@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Countershape</title>
+<title>Countershape Islands</title>
 <meta name="description" content="A call-and-response drawing game. You draw a line, it grows, and the next player fills it.">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#dde4e6">
-<meta name="apple-mobile-web-app-title" content="Countershape">
+<meta name="apple-mobile-web-app-title" content="Islands">
 <link rel="preload" href="/fonts/latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <script type="module" src="/app.js"></script>
 </head>
 <body>
 <header class="bar">
-  <a class="mark" href="/"><svg viewBox="0 0 40 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M38 12 24.5 19.8V4.2Z"/></svg>Countershape</a>
+  <a class="mark" href="/"><svg viewBox="0 0 40 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M38 12 24.5 19.8V4.2Z"/></svg>Countershape Islands</a>
   <nav><a href="/#gallery">Gallery</a><a id="repo" hidden>Turn history</a></nav>
 </header>
 
@@ -25,7 +25,7 @@
     <figure class="sheet"><div id="hero"></div><figcaption id="hero-caption"></figcaption></figure>
     <form id="start" novalidate>
       <h1>Grow a drawing between two hands.</h1>
-      <p>Draw a line and it swells into a territory. Give it a pattern, a color and a fill, or draw a fill texture of your own. The next player answers with a shape that grows out of yours. Twelve turns finish the drawing, or you can finish it sooner, and every shape carries the name of whoever made it.</p>
+      <p>Draw a line and it swells into a territory. Give it a pattern, a color and a fill, or draw a fill texture of your own. The next player answers with a shape that joins yours or stands apart as an island. Twelve turns finish the drawing, or you can finish it sooner, and every shape carries the name of whoever made it.</p>
       <label for="name">Your name, shown on every turn you draw</label>
       <input id="name" maxlength="24" autocomplete="nickname" aria-describedby="name-error" required>
       <p class="error" id="name-error" role="alert"></p>
@@ -54,7 +54,7 @@
       <g id="layers"></g><g id="overlay"></g>
     </svg></div>
     <p id="hint" class="hint"></p>
-    <p id="keys" class="sr">Press Enter to start a line on the edge of the drawing, and again to try another place. Arrow keys grow the line. Backspace shortens it.</p>
+    <p id="keys" class="sr">Press Enter to start a line on the edge of the drawing, and again to try another place. Every other place is open page, where the line becomes an island. Arrow keys grow the line. Backspace shortens it.</p>
   </div>
   <div class="panel">
     <form id="controls" hidden>
@@ -73,7 +73,8 @@
       <fieldset><legend>3. Color</legend>
         <div id="rules" class="choice" role="group" aria-label="Color rule"></div>
         <p id="rule-hint" class="fine"></p>
-        <div id="box-step"><p id="box-label">Markers for the whole drawing</p><div id="boxes" class="boxes" role="group" aria-labelledby="box-label"></div></div>
+        <div id="box-step"><p id="box-label">Markers for the whole drawing</p><div id="boxes" class="boxes" role="group" aria-labelledby="box-label"></div>
+        <p id="ground-label">Background</p><div id="grounds" class="grounds" role="group" aria-labelledby="ground-label"></div></div>
       </fieldset>
       <button class="primary" id="submit">Play this turn</button>
     </form>

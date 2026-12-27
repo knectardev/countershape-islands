@@ -1,9 +1,9 @@
-import { BOXES, RULES } from './lib/color.js';
+import { BOXES, RULES, groundColor, grounds } from './lib/color.js';
 import { renderDrawing } from './lib/drawing.js';
 import { SIZE, clamp, curve, dist, length, loops, resample, sample } from './lib/field.js';
 import { HABITS } from './lib/habits.js';
 import { checkChain, createKeys, publicKey, sign } from './lib/ledger.js';
-import { CALLS, LIMITS, PLAYABLE, TURNS, VERSION, answers, callFor, callText, cleanName, describe, drawnIn, finished, groundFor, groundOf, growAll, growTurn, place as placeLine, seatOf } from './lib/rules.js';
+import { CALLS, LIMITS, PLAYABLE, TURNS, VERSION, answers, callFor, callText, cleanName, describe, drawnIn, finished, groundFor, groundOf, growAll, growTurn, islands, place as placeLine, seatOf } from './lib/rules.js';
 import { renderTerritory, sheet } from './lib/render.js';
 import { textureId, textureTurn, texturesIn } from './lib/texture.js';
 import { TISSUES } from './lib/tissue.js';
@@ -95,7 +95,7 @@ async function hero(ids, load) {
 }
 
 async function perform(turns) {
-  $('hero').innerHTML = `<svg viewBox="0 0 ${SIZE} ${SIZE}" role="img" aria-label="A drawing by ${turns[0].author.name} and ${turns[1].author.name}, growing turn by turn"><rect width="${SIZE}" height="${SIZE}" fill="${BOXES[turns[0].box].paper}"/><g></g></svg>`;
+  $('hero').innerHTML = `<svg viewBox="0 0 ${SIZE} ${SIZE}" role="img" aria-label="A drawing by ${turns[0].author.name} and ${turns[1].author.name}, growing turn by turn"><rect width="${SIZE}" height="${SIZE}" fill="${groundColor(turns[0])}"/><g></g></svg>`;
   const stage = makeStage($('hero').querySelector('g'), 'hero');
   const caption = (t) => $('hero-caption').replaceChildren(el('b', { textContent: `${t.n}. ${t.author.name} `, style: `color:${penVar(seatOf(t.n))}` }), describe(t));
   let state;
@@ -112,7 +112,7 @@ async function perform(turns) {
 // ---------- game ----------
 const game = {
   id: null, mode: 'auto', turns: [], states: [growAll([])], me: null, guest: null, busy: false, commits: new Map(), repo: null, first: null,
-  box: 'poster', fill: { tissue: 'contour', rule: 'neighbors', grain: 3, roll: 0 }, habit: 'swell', reach: 95, points: null, grown: null, texture: null, sketch: [],
+  box: 'poster', ground: 0, fill: { tissue: 'contour', rule: 'neighbors', grain: 3, roll: 0 }, habit: 'swell', reach: 95, points: null, grown: null, texture: null, sketch: [],
 };
 let stage;
 const state = () => game.states.at(-1);
@@ -169,7 +169,7 @@ function line() {
   if (!game.points) return null;
   const drawn = { habit: game.habit, reach: game.reach, points: game.points }, n = game.turns.length + 1, prev = last()?.hash ?? '';
   const key = JSON.stringify([n, prev, drawn]);
-  if (game.grown?.key !== key) { const { line, grown } = placeLine(drawn, state(), n, prev); game.grown = { key, line, t: grown }; }
+  if (game.grown?.key !== key) { const { line, grown } = placeLine(drawn, state(), n, prev, edition()); game.grown = { key, line, t: grown }; }
   return game.grown.line;
 }
 const any = (list) => list[Math.floor(Math.random() * list.length)];
@@ -272,7 +272,20 @@ function buildControls() {
   $('boxes').replaceChildren(...Object.entries(BOXES).map(([key, { label, colors, dark }]) => {
     const swatch = el('span', { className: 'swatch', ariaHidden: true });
     swatch.append(...[dark, ...colors.slice(0, 6)].map((c) => { const i = el('i'); i.style.background = c; return i; }));
-    const button = pressable([swatch, el('span', { textContent: label })], key === game.box, () => { game.box = key; pressOnly($('boxes'), button); redraw(); });
+    const button = pressable([swatch, el('span', { textContent: label })], key === game.box, () => { game.box = key; pressOnly($('boxes'), button); buildGrounds(); redraw(); });
+    return button;
+  }));
+  buildGrounds();
+}
+
+// The page behind the shapes can be any color in the box. Another box keeps the same place in the row.
+const background = () => { const list = grounds(game.box); return list[game.ground] ?? list[0]; };
+function buildGrounds() {
+  const list = grounds(game.box), now = background();
+  $('grounds').replaceChildren(...list.map((color, i) => {
+    const name = !i ? 'Plain paper' : i === list.length - 1 ? 'Outline color' : `Marker ${i}`;
+    const button = pressable('', color === now, () => { game.ground = i; pressOnly($('grounds'), button); redraw(); }, { title: name, ariaLabel: name });
+    button.style.background = color;
     return button;
   }));
 }
@@ -283,6 +296,7 @@ function draftTurn(who) {
   return {
     v: edition(), game: game.id, mode: game.mode, n, prev: last()?.hash ?? '', author: { name: who.name, key: who.player.key },
     box: n === 1 ? game.box : null, fill: { ...game.fill }, line: line(), ...(edition() > 3 ? { texture: game.fill.tissue === textureId(n) ? game.texture : null } : {}),
+    ...(edition() > 4 ? { background: n === 1 ? background() : null } : {}),
   };
 }
 
@@ -297,7 +311,7 @@ function drawDraft() {
   if (game.first || game.busy) return;
   const who = whoseTurn(), live = who.state === 'draw', { body, territories, layer } = ground();
   $('canvas').classList.toggle('live', live);
-  $('paper').setAttribute('fill', BOXES[game.turns[0]?.box ?? game.box].paper);
+  $('paper').setAttribute('fill', game.turns.length ? groundColor(game.turns[0]) : background());
   if (!live) { stage.show(game.turns, territories); $('overlay').innerHTML = ''; $('hint').textContent = ''; return; }
 
   const turn = draftTurn(who), call = callFor(game.turns, ground());
@@ -305,7 +319,8 @@ function drawDraft() {
   stage.show([...game.turns, turn], grown ? [...territories, grown] : territories);
   let over = '';
   const guide = call && CALLS[call].guide?.(ground());
-  if (guide) over += `<circle cx="${guide.x}" cy="${guide.y}" r="${guide.r}" fill="none" stroke="#17203a" stroke-width="2.5" stroke-dasharray="1 9" stroke-linecap="round" opacity=".7"/>`;
+  // A white line under each mark keeps it visible on any background.
+  if (guide) over += ['#fff" stroke-width="6', '#17203a" stroke-width="2.5'].map((stroke) => `<circle cx="${guide.x}" cy="${guide.y}" r="${guide.r}" fill="none" stroke="${stroke}" stroke-dasharray="1 9" stroke-linecap="round"/>`).join('');
   // Lines now grow from the newest layer only, so its edge is marked until one is drawn.
   if (layer && body && !turn.line) over += edge();
   if (turn.line) {
@@ -313,7 +328,7 @@ function drawDraft() {
     over += `<path class="spine" d="${d}" stroke="#fff" stroke-width="7"/><path class="spine" d="${d}" stroke="var(--pen)" stroke-width="3"/><circle cx="${turn.line.points[0][0]}" cy="${turn.line.points[0][1]}" r="8" fill="var(--pen)" stroke="#fff" stroke-width="2.5"/>`;
   }
   $('overlay').innerHTML = over;
-  $('hint').textContent = turn.line ? (turn.line.over ? 'This starts a new layer on top.' : '') : layered() ? 'The page is full. Draw anywhere for a new layer.' : !body ? 'Draw a line here' : 'Draw into blank space, or on top of the drawing';
+  $('hint').textContent = turn.line ? (turn.line.over ? 'This starts a new layer on top.' : turn.line.apart ? 'This is an island.' : body && islands(edition()) ? `This joins the ${layer ? 'newest layer' : 'drawing'}.` : '') : layered() ? 'The page is full. Draw anywhere for a new layer.' : !body ? 'Draw a line here' : islands(edition()) ? `Join the ${layer ? 'newest layer' : 'drawing'}, or stay clear for an island` : 'Draw into blank space, or on top of the drawing';
   $('submit').disabled = !turn.line;
   const met = turn.line && call && answers(call, turn.line, ground());
   $('call-state').textContent = !call ? '' : met ? 'Your line answers the call.' : turn.line ? 'Not answered yet. You can still play it.' : 'You choose whether to answer it.';
@@ -322,11 +337,13 @@ function drawDraft() {
 
 const edge = () => { const s = state(); return (s.edge ??= ((d) => `<path fill="none" stroke="#fff" stroke-width="9" d="${d}"/><path fill="none" stroke="var(--pen)" stroke-width="4" stroke-dasharray="14 10" d="${d}"/>`)(loops(s.body, 0, 400).map((l) => `M${l.filter((_, i) => i % 2 === 0).map((p) => p.map(Math.round).join(' ')).join('L')}Z`).join(''))); };
 const rim = () => { const s = ground(); return (s.rim ??= loops(s.body, 0, 400).flat().filter((p) => p.every((v) => v > 4 && v < SIZE - 4))); };
+// Open spots for an island, for players who draw with the keyboard.
+const clear = () => [150, 325, 500, 675, 850].flatMap((x) => [150, 325, 500, 675, 850].map((y) => [x, y])).filter((p) => sample(ground().body, ...p) > 60);
 // Turns a freehand stroke into the few whole-number points a turn stores, joined to the drawing.
 function place(path) {
   const { body } = ground();
   let pts = path;
-  if (body && sample(body, ...pts[0]) > LIMITS.near - 6 && rim().length) pts = [rim().reduce((a, b) => (dist(a, pts[0]) < dist(b, pts[0]) ? a : b)), ...pts];
+  if (body && !islands(edition()) && sample(body, ...pts[0]) > LIMITS.near - 6 && rim().length) pts = [rim().reduce((a, b) => (dist(a, pts[0]) < dist(b, pts[0]) ? a : b)), ...pts];
   const total = length(pts);
   if (total < 14) pts = [pts[0], [pts[0][0] + (pts[0][0] > SIZE / 2 ? -40 : 40), pts[0][1]]];
   game.points = resample(pts, Math.max(total, 14) / clamp(Math.round(total / 32), 1, LIMITS.points - 2)).map((p) => p.map((v) => clamp(Math.round(v), 0, SIZE)));
@@ -338,7 +355,7 @@ function bindCanvas() {
   const point = (e) => { const b = svg.getBoundingClientRect(); return [((e.clientX - b.left) / b.width) * SIZE, ((e.clientY - b.top) / b.height) * SIZE].map((v) => clamp(v, 0, SIZE)); };
   const ghost = () => {
     const d = `M${stroke.map((p) => p.map(Math.round).join(' ')).join('L')}${stroke.length < 2 ? 'h.1' : ''}`;
-    $('overlay').innerHTML = `<path class="spine" d="${d}" stroke="var(--pen)" stroke-width="${game.reach * 1.5}" opacity=".16"/><path class="spine" d="${d}" stroke="var(--pen)" stroke-width="4"/>`;
+    $('overlay').innerHTML = `<path class="spine" d="${d}" stroke="var(--pen)" stroke-width="${game.reach * 1.5}" opacity=".16"/><path class="spine" d="${d}" stroke="#fff" stroke-width="8"/><path class="spine" d="${d}" stroke="var(--pen)" stroke-width="4"/>`;
   };
   svg.addEventListener('pointerdown', (e) => {
     showAll();
@@ -371,7 +388,8 @@ function bindCanvas() {
     if (!canDraw() || e.ctrlKey || e.metaKey || e.altKey) return;
     const by = e.shiftKey ? 80 : 40, move = { ArrowLeft: [-by, 0], ArrowRight: [by, 0], ArrowUp: [0, -by], ArrowDown: [0, by] }[e.key];
     const start = () => {
-      const around = ground().body ? rim() : [[500, 500], [300, 300], [700, 300], [700, 700], [300, 700]];
+      const { body } = ground(), free = body && islands(edition()) && spot % 2 ? clear() : [];
+      const around = free.length ? free : body ? rim() : [[500, 500], [300, 300], [700, 300], [700, 700], [300, 700]];
       const p = around[Math.floor(((spot++ * 0.382) % 1) * around.length)].map(Math.round);
       return [p, [p[0], clamp(p[1] + 6, 0, SIZE)]];
     };
@@ -557,7 +575,7 @@ async function receive(turns) {
     }
     setTurns([...game.turns, turn]);
     if (turn.end) continue; // nothing new to draw
-    $('paper').setAttribute('fill', BOXES[game.turns[0].box].paper);
+    $('paper').setAttribute('fill', groundColor(game.turns[0]));
     buildLedger();
     if (mine) stage.show(game.turns, state().territories); else await stage.play(game.turns, state().territories, turn.n);
   }
@@ -722,7 +740,7 @@ async function open(turns, watch = false) {
     $('paper').setAttribute('fill', '#fdfdfb');
     $('layers').innerHTML = game.first.layers(turns);
   } else {
-    $('paper').setAttribute('fill', BOXES[turns[0].box].paper);
+    $('paper').setAttribute('fill', groundColor(turns[0]));
     let skipped = !watch;
     if (watch) {
       const skip = el('button', { type: 'button', textContent: 'Skip to the end' });

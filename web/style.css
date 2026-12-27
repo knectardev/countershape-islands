@@ -72,6 +72,9 @@ fieldset { border: 0; padding: 0; margin-bottom: .9rem; min-width: 0; } legend {
 .tiles button[aria-pressed=true] { background: var(--ink); border-color: var(--ink); outline: 2px solid var(--ink); outline-offset: 0; } .tiles [aria-pressed=true] img { background: #f1f1ee; }
 .boxes { display: grid; gap: .35rem; }
 .boxes button { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .8rem; padding: .3rem .8rem .3rem .3rem; border-color: var(--rule); font-weight: 400; }
+#ground-label { margin-top: .9rem; }
+.grounds { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: .4rem; padding: 4px; }
+.grounds button { flex: none; width: 2.75rem; min-height: 2.75rem; padding: 0; border: 1.5px solid var(--ink); border-radius: 3px; } .grounds [aria-pressed=true] { box-shadow: 0 0 0 2px var(--sheet), 0 0 0 5px var(--ink); }
 .swatch { display: flex; height: 1.7rem; } .swatch i { flex: 1; }
 [aria-pressed=true], [aria-pressed=true]:hover:not(:disabled) { background: var(--ink); border-color: var(--ink); color: #fff; }
 #rule-hint { margin: .3rem 0 .1rem; } #box-label { margin: .6rem 0 .3rem; }
